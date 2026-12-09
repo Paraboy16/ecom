@@ -1,6 +1,11 @@
 package products
 
-import "net/http"
+import (
+	"log"
+	"net/http"
+
+	"github.com/Paraboy16/ecom/internal/json"
+)
 
 type handler struct {
 	service Service
@@ -13,6 +18,19 @@ func NewHandler(service Service) *handler {
 }
 
 func (h *handler) ListProducts(w http.ResponseWriter, r *http.Request) {
-	// . Call the service  -> ListProduct
-	// 2. Return JSON in an HTTP Response
+	err := h.service.ListProducts(r.Context())
+
+	if err != nil {
+		log.Println(err)
+		http.Error(w, err.Error(), http.StatusInternalServerError)
+		return
+	}
+    // Call the service -> ListProduct
+    // Return JSON in an HTTP response
+
+    products := struct {
+        Products []string `json:"products"`
+    }{}
+
+    json.Write(w, http.StatusOK, products)
 }
